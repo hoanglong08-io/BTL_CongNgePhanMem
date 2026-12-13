@@ -29,6 +29,7 @@ class MyAdminIndexView(AdminIndexView):
         return redirect("/admin")'''
 
 class DichVuView(ModelView):
+    
     column_list = ["MADV", "TENDV", "LOAIDV", "GIA","TONKHO"]
     column_searchable_list = ["TENDV", "LOAIDV"]
     column_filters = ["LOAIDV", "GIA"]

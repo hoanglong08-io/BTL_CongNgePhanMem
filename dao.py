@@ -1,19 +1,17 @@
 import json, hashlib, math
 from flask_login import UserMixin
 from model import PhongHat, DatPhong, NhanVien, KhachHang, DichVu, HoaDon, LichSuSD, ThemDichVu,UserRoles
-from datetime import datetime, date, timedelta
-from decimal import Decimal
+
 from db import db, app
+import utils
 from sqlalchemy import func,extract
 
 from model import db
 from query import (type_room_text, booking_history_cus,get_all_services_text,get_booking_by_id_text,get_ordered_items_text,get_hoadon_by_booking_text
                    ,get_them_dichvu_item_text, get_status_room_text, get_booking_reception_text, auto_update_booking_status_text, auto_update_room_status_text)
 
-datetime_f="%Y-%m-%d %H:%M"
 
-current_day = date.today() 
-current_datetime = datetime.now()
+
 
 class User(UserMixin):
     def __init__(self, id, name, username, role, phone=None):
@@ -111,29 +109,13 @@ def get_rooms():
 def get_booking_receptions():
     return db.session.execute(get_booking_reception_text).fetchall()
 
-#ép kieu time
-def parse_time(time_str):
-    try:
-        return datetime.strptime(time_str, "%H:%M").time()
-    except ValueError:
-        return None
 
-def parse_datetime(dt):
-    return datetime.strftime(dt, datetime_f)
-
-def date_time_concate(time_str):
-    full_datetime=f"{current_day} {time_str}"
-    print(full_datetime)
-    try:
-        return datetime.strptime(full_datetime, datetime_f)
-    except ValueError:
-        return None
 
 
 def search_room(start_hour, end_hour, room_type, num_guests):
-    query = PhongHat.query.filter(PhongHat.TRANGTHAI != 'Maintenance')
-    start_t = parse_time(start_hour)
-    end_t = parse_time(end_hour)
+    query = PhongHat.query.filter(PhongHat.TRANGTHAI == 'Available')
+    start_t = utils.parse_time(start_hour)
+    end_t = utils.parse_time(end_hour)
 
     #lọc giờ
     if start_t and end_t:
@@ -155,33 +137,13 @@ def search_room(start_hour, end_hour, room_type, num_guests):
 
     return query.all()
 
-def get_duration_hour(start, end):
-    if type(start) == str:
-        start=date_time_concate(start)
-    if type(end) == str:
-        end=date_time_concate(end)
-    total_second = (end-start).total_seconds()
-    hours=total_second//3600
-    remainin=total_second%3600
-    #loos 10 phut se thanh 1 tieng
-    if remainin >= 600:
-            hours+=1
-    return hours
 
-
-def tinh_tien_phong(start, end, price):
-    hours = get_duration_hour(start=start, end=end)
-    hours_dec = Decimal(str(hours))
-    price_dec = Decimal(str(price))
-
-    total_price = hours_dec * price_dec
-    return hours, total_price
 
 def confirm_booking(start, end, maphong, guests, makh):
     print(start)
-    start = date_time_concate(start)
+    start = utils.date_time_concate(start)
     
-    end = date_time_concate(end)
+    end = utils.date_time_concate(end)
     try:
         
         dp = DatPhong(MAKH=makh, MAPHONG=maphong, GIOBATDAU=start, GIOKETTHUC=end, SOLUONGNGUOI=guests, TRANGTHAI="Booked")
@@ -200,7 +162,7 @@ def confirm_booking(start, end, maphong, guests, makh):
 def auto_start_booking_status():
     #tự động cập nhật khi tới giờ
     try:
-        now = datetime.now()
+        now = utils.current_datetime
         # Chạy SQL cập nhật đơn Booked -> InUse
         db.session.execute(auto_update_booking_status_text, {"now": now})
         # Chạy SQL cập nhật phòng Available -> Occupied
@@ -267,19 +229,14 @@ def get_or_create_walkin_customer(name, phone):
 
 
 
-def dau_thang(moc):
-    return moc.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-
-def dau_thang_sau(moc):
-    return (dau_thang(moc) + timedelta(days=32)).replace(day=1)
 
 def dem_luot_trong_thang(makh, moc=None):
-    moc = moc or datetime.now()
+    moc = moc or utils.current_datetime
     so_luot = (db.session.query(db.func.count(HoaDon.MAHD)).select_from(HoaDon)
                .join(DatPhong, DatPhong.MADATPHONG == HoaDon.MADATPHONG)
                .filter(DatPhong.MAKH == makh, DatPhong.TRANGTHAI == "Completed",
-                       HoaDon.NGAYLAPHD >= dau_thang(moc),
-                       HoaDon.NGAYLAPHD < dau_thang_sau(moc))
+                       HoaDon.NGAYLAPHD >= utils.dau_thang(moc),
+                       HoaDon.NGAYLAPHD < utils.dau_thang_sau(moc))
                .scalar())
     return so_luot or 0
 
@@ -315,7 +272,6 @@ def add_service(madatphong, madv, so_luong, nv=None):
     try:
         #hóa đơn tạm
         hd = db.session.execute(get_hoadon_by_booking_text, {"madat": madatphong}).fetchone()
-        #chưa thì khởi tạo mới
         if not hd:
             manv = None
             if nv and hasattr(nv, 'id'):
@@ -328,12 +284,10 @@ def add_service(madatphong, madv, so_luong, nv=None):
             mahd = new_hd.MAHD
         else:
             mahd = hd.MAHD
-        #lấy đơn giá dịch vụ 
         dv = DichVu.query.get(madv)
         if not dv:
             return False, "Dịch vụ không tồn tại."
         gia = dv.GIA
-        # kiểm dịch vụ được chọn
         item = db.session.execute(get_them_dichvu_item_text, {"mahd": mahd, "madv": madv}).fetchone()
         if item:
             # có thì cộng dồn
@@ -341,7 +295,6 @@ def add_service(madatphong, madv, so_luong, nv=None):
             if tdv_obj:
                 tdv_obj.SOLUONG += so_luong
         else:
-            #chưa thì tạo mới
             new_item = ThemDichVu(MAHD=mahd, MADV=madv, SOLUONG=so_luong, GIA=gia)
             # thêm vào dâtbase
             db.session.add(new_item)
@@ -373,21 +326,21 @@ def tinh_tong_dich_vu_cua_don(don):
     hd = get_mon_da_goi(don.MADATPHONG)
     if hd:
         return tinh_tong_dich_vu(hd)
-    return Decimal(0)
+    return utils.Decimal(0)
 #--uc 3
 # hóa đơn
 def tinh_tien_hoa_don_tong(don):
-    gio, tien_phong=tinh_tien_phong(don.GIOBATDAU,don.GIOKETTHUC, don.GIATHEOGIO)
+    gio, tien_phong=utils.tinh_tien_phong(don.GIOBATDAU,don.GIOKETTHUC, don.GIATHEOGIO)
     tien_dv=tinh_tong_dich_vu_cua_don(don)
     tien_temp=tien_phong + tien_dv
-    luot = dem_luot_trong_thang(don.MAKH, current_datetime)
+    luot = dem_luot_trong_thang(don.MAKH, utils.current_datetime)
     if luot >= 10:
-        giam_pct = Decimal(0.05)
+        giam_pct = utils.Decimal(0.05)
     else:
-        giam_pct = Decimal(0)
+        giam_pct = utils.Decimal(0)
     giam_tien = tien_temp * giam_pct
     sau_giam = tien_temp - giam_tien
-    vat = sau_giam * Decimal(0.10)
+    vat = sau_giam * utils.Decimal(0.10)
     return {"gio": gio, "don_gia": don.GIATHEOGIO, "tien_gio": tien_phong, "tien_dv": tien_dv, "luot": luot, "giam_pct": giam_pct, "giam_tien": giam_tien, 
             "vat": vat, "tong": sau_giam + vat, "da_thanh_toan": False, "ngay_lap": None, "nhan_vien": None}
 
@@ -402,7 +355,7 @@ def thanh_toan_hoa_don(madat, phuong_thuc, user):
             if user_id_str.startswith('NV_'):
                 manv = int(user_id_str[3:])
         
-        bay_gio = datetime.now()
+        bay_gio = utils.current_datetime
         ct = tinh_tien_hoa_don_tong(don)
         don_obj = DatPhong.query.get(madat)
         hd = HoaDon.query.filter_by(MADATPHONG=madat).first()
@@ -442,7 +395,7 @@ def thanh_toan_hoa_don(madat, phuong_thuc, user):
 def hoa_don_hien_thi(don):
     # tìm hóa đơn
     hd = get_bill(don.MADATPHONG)
-    gio, tien_phong=tinh_tien_phong(don.GIOBATDAU,don.GIOKETTHUC, don.GIATHEOGIO)
+    gio, tien_phong=utils.tinh_tien_phong(don.GIOBATDAU,don.GIOKETTHUC, don.GIATHEOGIO)
     # Bước 2: Nếu đơn đã thanh toán xong (Completed) và đã có hóa đơn
     if don.TRANGTHAI == "Completed":
         if hd is not None:
@@ -473,7 +426,7 @@ def get_all_rooms_simple():
 # Thống kê doanh thu theo ngày (có lọc theo phòng)
 def stats_revenue_by_day(maphong=None, days=14):
     ngay_col = func.date(HoaDon.NGAYLAPHD)
-    start_date = datetime.now() - timedelta(days=days)
+    start_date = utils.current_datetime - utils.timedelta(days=days)
 
     query = (
         db.session.query(
@@ -495,7 +448,7 @@ def stats_revenue_by_day(maphong=None, days=14):
 def stats_revenue_by_week(maphong=None, weeks=8):
     year_col = func.year(HoaDon.NGAYLAPHD)
     week_col = func.week(HoaDon.NGAYLAPHD, 1)
-    start_date = datetime.now() - timedelta(weeks=weeks)
+    start_date = utils.current_datetime - utils.timedelta(weeks=weeks)
 
     query = (
         db.session.query(
@@ -517,7 +470,7 @@ def stats_revenue_by_week(maphong=None, weeks=8):
 # Thống kê doanh thu & xu hướng sử dụng theo từng phòng
 def stats_revenue_by_room(maphong=None, mode='day'):
     days = 56 if mode == 'week' else 14
-    start_date = datetime.now() - timedelta(days=days)
+    start_date = utils.current_datetime - utils.timedelta(days=days)
     query = (
         db.session.query(
             PhongHat.MAPHONG.label('maphong'),
@@ -544,7 +497,7 @@ def stats_revenue_by_room(maphong=None, mode='day'):
 #lọc theo phòng
 def stats_revenue_by_room(maphong=None, mode='day'):
     days = 56 if mode == 'week' else 14
-    start_date = datetime.now() - timedelta(days=days)
+    start_date = utils.current_datetime - utils.timedelta(days=days)
     query = (
         db.session.query(
             PhongHat.MAPHONG.label('maphong'),
@@ -601,7 +554,7 @@ if __name__== "__main__":
     
         # gio, phi=tinh_tien_phong("14:30", "15:32", 100000)
         # print(gio, phi)
-    print(parse_datetime(current_datetime))
+    print(utils.parse_datetime(utils.current_datetime))
     with app.app_context():
         db.create_all()
 
