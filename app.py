@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, session, redirect, flash, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
-import dao
+import dao, utils
 from model import UserRoles
 
 from db import app
@@ -221,7 +221,7 @@ def my_bookings():
     vouchers = dao.dem_voucher(makh=makh)
     bookings = dao.get_user_booking_history(makh=makh)
     
-    return render_template("my_booking.html", bookings=bookings, luot=luot, nguong=10, giam=dao.Decimal(5), vouchers=vouchers)
+    return render_template("my_booking.html", bookings=bookings, luot=luot, nguong=10, giam=utils.Decimal(5), vouchers=vouchers)
 
 #nhân viên (staff)
 @app.route('/reception')
@@ -320,14 +320,7 @@ def checkout(madat):
     else:
         flash(message or "Thanh toán không thành công.", "danger")
     return redirect(url_for("invoice", madat=madat))
-#đã chuyển tiếp được page nếu login thành công (đặt phòng khi chưa login --> login --> chuyển tiếp)
-# login, register (success)
-# nhấn nút confirm thì bị lỗi chuyển về trang "/"" (success)
-#tim kiem phong (success)
-# trang bao
-# trang thuc don 
-# # xu ly du lieu dat phong (done)
-# xong lich su dat phòng (done)
+
 
 # admin-------
 @app.route('/admin/login_admin', methods=['POST', 'GET'])

@@ -106,8 +106,6 @@ def get_status_room_func():
 def get_rooms():
     return PhongHat.query.all()
 
-def get_booking_receptions():
-    return db.session.execute(get_booking_reception_text).fetchall()
 
 
 

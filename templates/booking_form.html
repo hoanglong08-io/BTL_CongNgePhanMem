@@ -15,7 +15,7 @@
       </div>
     {% endif %}
     <!-- nhân viên và chủ quán-->
-    {% if current_user.is_authenticated and current_user.role in ['STAFF', 'OWNER'] %}
+    {% if current_user.is_authenticated and current_user.role in [UserRoles.STAFF,UserRoles.OWNER] %}
     <div id="staffFields" class="row g-3 mb-3">
       <div class="col-sm-5">
         <label class="form-label fw-semibold" for="customerPhone">Customer phone</label>
