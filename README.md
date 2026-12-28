@@ -24,8 +24,6 @@ Dự án được xây dựng nhằm hỗ trợ số hóa quy trình quản lý 
 - **Database:** [MySQL]
 - **Tools:** Git, GitHub
 
-## 🚀 Getting Started
-
 ### Installation
 
 1. Clone repository:
