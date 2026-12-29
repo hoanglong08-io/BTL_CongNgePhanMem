@@ -28,7 +28,15 @@
                 </span>
                 
                 <input class="form-control form-control-sm text-center me-2" style="width: 60px;" type="number" name="soluong" value="1" min="1" max="{{m.TONKHO}}" aria-label="Quantity of {{ m.TENDV }}">
-                <button type="submit" class="btn btn-outline-dark btn-sm px-3">Add</button>
+                <button type="submit"
+                        formaction="{{url_for('order_add',madat=don.MADATPHONG)}}"
+                        class="btn btn-outline-dark btn-sm px-3">Add</button>
+
+                <button type="submit"
+                        formaction="{{url_for('order_remove',madat=don.MADATPHONG)}}"
+                        formnovalidate
+                        class="btn btn-danger ms-1"
+                        title="Xóa món khỏi đơn">x</button>
               </form>
             {% endfor %}
           {% endfor %}

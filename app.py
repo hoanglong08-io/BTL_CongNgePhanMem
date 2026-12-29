@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, session, redirect, flash, url
 from werkzeug.security import check_password_hash, generate_password_hash
 import dao, utils
 from model import UserRoles
+import api
 
 from db import app
 from datetime import datetime
@@ -97,7 +98,9 @@ def dt_filter(val):
         return str(val)
 @app.route('/error')
 def error(message):
+    message=request.args.get('message','Đã xảy ra lỗi')
     return render_template('error.html', message=message)
+
 # route tìm phòng
 @app.route("/")
 def home():
@@ -160,17 +163,18 @@ def register():
         username= r.get('username')
         password = r.get('password')
 
-        if phone.isdigit() or len(phone) < 10 or len(phone) > 11:
+        if not phone.isdigit() or len(phone) < 10 or len(phone) > 11:
             er_message['phone'] = 'Số điện thoại không hợp lệ (phải gồm 10 - 11 chữ số)'
         if dao.check_username_exist(username):
             er_message['username'] = 'Tên đăng nhập này đã có người sử dụng.'
             print(er_message.get('username'))
         #theem tk moi vao csdl
-        if dao.add_user(name=name, phone=phone, username=username, password=password):
-            flash('Đăng ký tài khoản thành công! Vui lòng đăng nhập.', 'success')
-            return redirect(url_for('login'))
-        else:
-            flash('Đã xảy ra lỗi hệ thống, vui lòng thử lại sau!', 'danger')
+        if not er_message:
+            if dao.add_user(name=name, phone=phone, username=username, password=password):
+                flash('Đăng ký tài khoản thành công! Vui lòng đăng nhập.', 'success')
+                return redirect(url_for('login'))
+            else:
+                flash('Đã xảy ra lỗi hệ thống, vui lòng thử lại sau!', 'danger')
     return render_template('register.html',er_message=er_message)
 
 # khách hàng - nhân viên: đặt phòng  (uc1)
@@ -281,7 +285,11 @@ def order_add(madat):
         quay_lai = url_for("reception")
     else:
         quay_lai = url_for("my_bookings")
-    so_luong =int(request.form.get('soluong'))
+    try:
+        so_luong =int(request.form.get('soluong',0))
+    except ValueError:
+        flash('Số lượng không hợp lệ', "danger")
+        return redirect(url_for("order_page", madat=madat))
     # 1. Kiểm tra tồn tại đơn và quyền truy cập
     if message or not don:
         flash(message, "danger")
@@ -292,10 +300,16 @@ def order_add(madat):
     ok, loi = dao.add_service(don.MADATPHONG, madv, so_luong, nv)
 
     if ok:
-        flash("Đã thêm món vào hóa đơn tạm.", "success")
+        pass
     else:
         flash(loi or "Thông báo số lượng không hợp lệ hoặc hết hàng.", "danger")
 
+    return redirect(url_for("order_page", madat=madat))
+
+@app.route("/order/<int:madat>/remove", methods=["POST"])
+def order_remove(madat):
+    madv=request.form.get("madv")
+    dao.remove_service(madat,madv)
     return redirect(url_for("order_page", madat=madat))
 
 @app.route("/invoice/<int:madat>")

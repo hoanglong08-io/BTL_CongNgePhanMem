@@ -298,6 +298,10 @@ def add_service(madatphong, madv, so_luong, nv=None):
             db.session.add(new_item)
 
         db.session.commit()
+        #cập nhật kho
+        if dv.TONKHO < so_luong:
+            return False, f"Chỉ còn {dv.TONKHO} sản phẩm trong kho."
+        dv.TONKHO -= so_luong
         #tính tiền tôngg
         items = get_mon_da_goi(madatphong)
         tong_dv = tinh_tong_dich_vu(items)
@@ -310,6 +314,34 @@ def add_service(madatphong, madv, so_luong, nv=None):
     except Exception as e:
         db.session.rollback()
         return False, f"Lỗi hệ thống: {e}"
+
+#Thêm hàm remove service
+def remove_service(madat,madv):
+    try:
+        hd = HoaDon.query.filter_by(MADATPHONG=madat).first()
+        if not hd:
+            return False,"Chưa có hóa đơn đặt cho phòng này"
+        #Tìm dichj vụ theo mã hóa đơn và mã dịch vụ
+        item=ThemDichVu.query.filter_by(MAHD=hd.MAHD, MADV=madv).first()
+        if not item:
+            return False,"Món này chưa có trong đơn"
+        #Cập nhật lại tồn kho
+        dv=DichVu.query.get(madv)
+        if dv:
+            dv.TONKHO+=item.SOLUONG
+        #xóa món
+        db.session.delete(item)
+        db.session.commit()
+        #Tính lại phí dịch vụ
+        items = get_mon_da_goi(madv)
+        hd.TIENDICHVU = tinh_tong_dich_vu(items)
+        db.session.commit()
+
+        return True,"Đã hủy món"
+    except Exception as e:
+        db.session.rollback()
+        return False,f"Lỗi ệ thống: {e}"
+
 # tinh tam 
 def get_bill(madp):
     return HoaDon.query.filter_by(MADATPHONG=madp).first()
@@ -345,8 +377,12 @@ def tinh_tien_hoa_don_tong(don):
 def thanh_toan_hoa_don(madat, phuong_thuc, user):
     try:
         don = get_booking_by_id(madat)
+        if not don:
+            return False,"Không tìm thấy đơn đặt phòng"
         if don.TRANGTHAI in ["Completed", "Complete"]:
             return False, "Đơn phòng này đã được thanh toán trước đó."
+        if don.TRANGTHAI != "InUse":
+            return False,"Chỉ đơn phòng đang sử dụng (IN_USE) mới được phép thanh toán "
         manv = None
         if user and hasattr(user, 'role') and user.role in [UserRoles.STAFF, UserRoles.OWNER]:
             user_id_str = str(user.id)
