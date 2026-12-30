@@ -47,7 +47,7 @@ def get_customer_by_username(username):
         return None
 
 def check_username_exist(username):
-    return KhachHang.query.filter_by(USERNAME=username).first is not None
+    return KhachHang.query.filter_by(USERNAME=username).first() is not None
 
 def verify_password(user, password):
     if not user or not user.PASSWORD:

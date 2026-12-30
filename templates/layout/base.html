@@ -56,7 +56,22 @@
           </span>
         </div>
       </div>
+      <!--Gợi ý chatbot-->
+      <div id="quick-question" class="d-flex flex-xxl-wrap gap-1 mb-2">
+        <button type="button"
+                class="btn btn-outline-primary btn-sm rounded-pill"
+                onclick="askSuggestion('Giá phòng thường và VIP là bao nhiêu?')">Giá phòng</button>
+        <button type="button"
+                class="btn btn-outline-primary btn-sm rounded-pill"
+                onclick="askSuggestion('Quán có phòng cho nhóm 15-20 người không?')">Sức chứa phòng</button>
+        <button type="button"
+                class="btn btn-outline-primary btn-sm rounded-pill"
+                onclick="askSuggestion('Menu đồ uống, đồ ăn có gì?')">Menu đồ uống</button>
+        <button type="button"
+                class="btn btn-outline-primary btn-sm rounded-pill"
+                onclick="askSuggestion('Hiện tại thì có phòng nào đang trống không?')">Phòng trống hiện tại</button>
 
+      </div>
       <form id="chat-form" class="card-footer bg-white d-flex gap-2 p-2">
         <input id="chat-input" type="text" class="form-control form-control-sm" placeholder="Nhập câu hỏi..." autocomplete="off" required>
         <button type="submit" class="btn btn-primary btn-sm px-3" style="background-color: #7c3aed">Gửi</button>
@@ -74,6 +89,14 @@
       toggleBtn.addEventListener("click", () => chatBox.classList.toggle("d-none"));
       closeBtn.addEventListener("click", () => chatBox.classList.add("d-none"));
 
+      function askSuggestion(text){
+        const input = document.getElementById("chat-input");
+        const form = document.getElementById("chat-form");
+        if(input && form){
+          input.value = text;
+          form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true}));
+        }
+      }
       function addMessage(text, isUser) {
         const wrap = document.createElement("div");
         wrap.className = "mb-2 " + (isUser ? "text-end" : "text-start");
