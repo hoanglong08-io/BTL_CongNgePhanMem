@@ -104,7 +104,7 @@ def error(message):
 # route tìm phòng
 @app.route("/")
 def home():
-    # rooms = dao.load_room()
+    rooms = dao.load_room()
     types= dao.get_room_type()
     start = request.args.get('start_hour', '')
     end = request.args.get("end_hour",'')
@@ -112,7 +112,7 @@ def home():
     guests=request.args.get('guests','')
     
     rooms=dao.search_room(start_hour=start,end_hour=end,room_type=room_type,num_guests=guests)
-    return render_template("index.html", rooms=rooms, types=types, start=start, end=end, guests=guests)
+    return render_template("index.html", rooms=rooms, types=types, guests=guests)
    
 
 
@@ -178,37 +178,9 @@ def register():
     return render_template('register.html',er_message=er_message)
 
 # khách hàng - nhân viên: đặt phòng  (uc1)
-@app.route('/booking/<int:id>', methods=['GET','POST'])
+@app.route('/booking/<int:id>', methods=['GET'])
 def booking(id):
     room = dao.get_room_by_id(id)
-    if request.method == 'POST':
-        start = request.form.get("book_start")
-        end = request.form.get("book_end") 
-        sl = request.form.get("book_guests")
-        phone = request.form.get("customer_phone") or None
-        name = request.form.get("customer_name") or None
-        makh = None
-        if current_user.role == UserRoles.CLIENT:
-            makh=current_user.id #'KH_..'
-            makh=int(makh[3:])
-        elif current_user.role in [UserRoles.OWNER, UserRoles.STAFF]:
-            makh = dao.get_or_create_walkin_customer(name=name, phone=phone)
-        if start >= end:
-            er_message = "Giờ kết thúc phải lớn hơn giờ bắt đầu!"
-            return render_template("booking_form.html", id= id, er_message=er_message, start=start, end=end, soluong=sl, phone=phone, name=name)
-        message, is_done = dao.confirm_booking(start=start, end=end, maphong=id, guests=sl, makh=makh)
-        print(is_done, makh)
-        luot=dao.dem_luot_trong_thang(makh)
-        vouchers = dao.dem_voucher(makh=makh)
-        # neu dung
-        if is_done:
-            print (message)
-            if current_user.role in [UserRoles.STAFF, UserRoles.OWNER]:
-                return redirect('/reception')
-            return redirect('/my_bookings')
-        return render_template("booking_form.html", id= id, message=message, start=start, end=end, soluong=sl, phone=phone, name=name)
-
-
     if not current_user.is_authenticated:
         return redirect(url_for('login', next=request.full_path))
     return render_template("booking_form.html",id=id, room_succhua=room.SUCCHUA)
@@ -232,6 +204,8 @@ def my_bookings():
 def reception():
     if current_user.role not in [UserRoles.STAFF, UserRoles.OWNER]:
         return redirect(url_for('error', message="Không được phép truy cập"))
+    bookings = dao.get_booking_receptions()
+    print(bookings)
     return render_template("reception.html", rooms=dao.get_rooms(), statuses=dao.get_status_room_func(), bookings=dao.get_booking_receptions())
 
 @app.route('/menu')
@@ -276,50 +250,20 @@ def order_page(madat):
     return render_template("ordered.html", don=don, menu=dao.get_menu_grouped(),
                            items=items, tong=tong, quay_lai=quay_lai)
 
-@app.route("/order/<int:madat>/add", methods=["POST"])
-@login_required
-def order_add(madat):
-    don, message = lay_don(madat)
-
-    if current_user.role in [UserRoles.STAFF, UserRoles.OWNER]:
-        quay_lai = url_for("reception")
-    else:
-        quay_lai = url_for("my_bookings")
-    try:
-        so_luong =int(request.form.get('soluong',0))
-    except ValueError:
-        flash('Số lượng không hợp lệ', "danger")
-        return redirect(url_for("order_page", madat=madat))
-    # 1. Kiểm tra tồn tại đơn và quyền truy cập
-    if message or not don:
-        flash(message, "danger")
-        return redirect(quay_lai)
-    madv = request.form.get("madv", "").strip()
-    # luu dũ liệu
-    nv = current_user if current_user.role in [UserRoles.STAFF,UserRoles.OWNER] else None
-    ok, loi = dao.add_service(don.MADATPHONG, madv, so_luong, nv)
-
-    if ok:
-        pass
-    else:
-        flash(loi or "Thông báo số lượng không hợp lệ hoặc hết hàng.", "danger")
-
-    return redirect(url_for("order_page", madat=madat))
-
-@app.route("/order/<int:madat>/remove", methods=["POST"])
-def order_remove(madat):
-    madv=request.form.get("madv")
-    dao.remove_service(madat,madv)
-    return redirect(url_for("order_page", madat=madat))
-
 @app.route("/invoice/<int:madat>")
 @login_required
 def invoice(madat):
     don, message = lay_don(madat)
-    quay_lai="my_bookings" if current_user.role not in [UserRoles.STAFF,UserRoles.OWNER] else "reception"
+    quay_lai="my_bookings" 
+    print("quyen",current_user.role)
+    if current_user.role in [UserRoles.STAFF,UserRoles.OWNER]:
+        quay_lai="reception"
+    print(quay_lai)
+    print(don)
     if not don:
         flash("Không tìm thấy thông tin đơn đặt phòng.", "danger")
         return redirect(url_for("reception" if current_user.role in [UserRoles.STAFF,UserRoles.OWNER] else "my_bookings"))
+    print(quay_lai)
     return render_template("invoice.html", don=don, bill=dao.hoa_don_hien_thi(don), items=dao.get_mon_da_goi(don), quay_lai=quay_lai)
 
 @app.route("/checkout/<int:madat>", methods=['POST'])

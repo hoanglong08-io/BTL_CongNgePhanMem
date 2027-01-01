@@ -71,6 +71,46 @@ def api_search_rooms():
         })
     return jsonify({"status":200,"count":len(result),"data":result})
 
+
+@app.route('/api/bookings/<int:id>', methods=['post'])
+def api_booking(id):
+    if not current_user.is_authenticated:
+        return jsonify({"status": 401, "message": "Vui lòng đăng nhập!"})
+
+    data = request.json
+    print("Data",data)
+    start = data.get("book_start")
+    end = data.get("book_end")
+    sl = data.get("book_guests")
+    phone = data.get("customer_phone") or None
+    name = data.get("customer_name") or None
+
+    makh = None
+    if current_user.role == UserRoles.CLIENT:
+        makh = int(current_user.id[3:])
+    elif current_user.role in [UserRoles.OWNER, UserRoles.STAFF]:
+        makh = dao.get_or_create_walkin_customer(name=name, phone=phone)
+
+    if not start or not end or not sl:
+        return jsonify({"status": 400, "message": "Vui lòng nhập đầy đủ thông tin!"})
+
+    if start >= end:
+        return jsonify({"status": 400, "message": "Giờ kết thúc phải lớn hơn giờ bắt đầu!"})
+
+    message, is_done = dao.confirm_booking(start=start, end=end, maphong=id, guests=sl, makh=makh)
+    print(is_done, makh)
+    luot = dao.dem_luot_trong_thang(makh)
+    vouchers = dao.dem_voucher(makh=makh)
+
+    if is_done:
+        print(message)
+        if current_user.role in [UserRoles.STAFF, UserRoles.OWNER]:
+            return jsonify({"status": 200, "redirect_url": "/reception"})
+        return jsonify({"status": 200, "redirect_url": "/my_bookings"})
+
+    return jsonify({"status": 400, "message": message})
+
+
 @app.route("/api/orders/<int:madat>/items/<madv>/add",methods=["POST"])
 def api_order_add(madat,madv):
     don, loi_quyen=check_quyen(madat)

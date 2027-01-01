@@ -1,5 +1,4 @@
 {% extends "layout/base.html" %} 
-{% set quay_lai = url_for('reception') if current_user.role in ('STAFF', 'OWNER') else url_for('my_bookings') %}
 {% block title %}Hoa don · {{ don|ten_phong }}{%
 endblock %} {% block content %}
 <div class="container my-4" style="max-width: 650px">
@@ -63,7 +62,7 @@ endblock %} {% block content %}
       <!-- Tổng tiền -->
       <div class="d-flex justify-content-between py-1 fs-5 fw-bold text-dark">
         <span>Total</span>
-        <span style="color: #6f2dbd">{{ bill.tong|vnd }}</span>
+        <span style="color: blueviolet">{{ bill.tong|vnd }}</span>
       </div>
 
       {% if bill.luot is not none %}
@@ -87,7 +86,7 @@ endblock %} {% block content %}
 
       <a
         class="btn btn-outline-dark fw-semibold px-4"
-        href="{{ quay_lai }}"
+        href="{{quay_lai}}"
         >Close</a
       >
     </div>
@@ -101,7 +100,7 @@ endblock %} {% block content %}
       <div class="card-body border-top border-secondary py-3 px-4 bg-light">
         <fieldset>
           <legend class="fs-6 fw-bold text-dark mb-2">Payment method</legend>
-          {% if current_user.role in ['STAFF', 'OWNER']%}
+          {% if current_user.role in [UserRoles.STAFF, UserRoles.OWNER]%}
           <div class="form-check form-check-inline me-4">
             <input
               class="form-check-input"
@@ -138,13 +137,13 @@ endblock %} {% block content %}
       >
         <a
           class="btn btn-outline-dark fw-semibold px-4"
-          href="{{ quay_lai }}"
+          href="{{quay_lai}}"
           >Close</a
         >
         <button
           type="submit"
           class="btn btn-primary fw-semibold px-4"
-          style="background-color: #7c3aed; border: none"
+          style="background-color: blueviolet; border: none"
         >
           Confirm
         </button>

@@ -30,7 +30,7 @@
             <td>
               <span class="fw-semibold">
                 {% if b.TRANGTHAI in ['InUse', 'In Use'] %}
-                  <span class="badge px-2 py-1 text-white" style="background-color: #7c3aed;">In Use</span>
+                  <span class="badge px-2 py-1 text-white" style="background-color: blueviolet;">In Use</span>
                 {% elif b.TRANGTHAI in ['Completed', 'Complete'] %}
                   <span class="badge bg-success px-2 py-1">Complete</span>
                 {% elif b.TRANGTHAI == 'Cancelled' %}
@@ -43,7 +43,7 @@
             <td class="text-end">
               <div class="d-flex justify-content-end gap-2">
                 {% if b.TRANGTHAI in ['InUse', 'In Use'] %}
-                  <a class="btn btn-primary btn-sm fw-semibold px-3" style="background-color: #7c3aed; border: none;" href="{{ url_for('invoice', madat=b.MADATPHONG) }}">Check out</a>
+                  <a class="btn btn-primary btn-sm fw-semibold px-3" style="background-color: blueviolet; border: none;" href="{{ url_for('invoice', madat=b.MADATPHONG) }}">Check out</a>
                 {% elif b.TRANGTHAI in ['Completed', 'Complete'] %}
                   <a class="btn btn-outline-dark btn-sm fw-semibold px-3" href="{{ url_for('invoice', madat=b.MADATPHONG) }}">Receipt</a>
                 {% elif b.TRANGTHAI == 'Booked' %}

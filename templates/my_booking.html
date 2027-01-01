@@ -23,7 +23,7 @@
     </div>
     <div class="progress" style="height: 10px;" role="progressbar" aria-label="Loyalty progress"
          aria-valuenow="{{ [luot, nguong]|min }}" aria-valuemin="0" aria-valuemax="{{ nguong }}">
-      <div class="progress-bar" style="width: {{ ([luot, nguong]|min) * 100 // nguong }}%; background-color: #6f2dbd;"></div>
+      <div class="progress-bar" style="width: {{ ([luot, nguong]|min) * 100 // nguong }}%; background-color: blueviolet;"></div>
     </div>
   </section>
 
@@ -55,7 +55,7 @@
                   {% elif st in ['occupied', 'inuse'] %}
                     <span class="badge bg-warning text-dark rounded-pill px-3 py-2">{{ b.TRANGTHAI|status_label }}</span>
                   {% elif st == 'booked' %}
-                    <span class="badge rounded-pill px-3 py-2 text-white" style="background-color: #6f2dbd;">{{ b.TRANGTHAI|status_label }}</span>
+                    <span class="badge rounded-pill px-3 py-2 text-white" style="background-color: blueviolet;">{{ b.TRANGTHAI|status_label }}</span>
                   {% else %}
                     <span class="badge bg-secondary rounded-pill px-3 py-2">{{ b.TRANGTHAI|status_label }}</span>
                   {% endif %}
@@ -69,7 +69,7 @@
                   {% if b.TRANGTHAI == 'Completed' %}
                     <a href="{{ url_for('invoice', madat=b.MADATPHONG) }}">{{ b.TONGTIEN|vnd }}</a>
                   {% else %}
-                    <a class="btn btn-primary btn-sm fw-semibold px-3" style="background-color: #7c3aed; border: none;" href="{{ url_for('invoice', madat=b.MADATPHONG) }}">Check out</a>
+                    <a class="btn btn-primary btn-sm fw-semibold px-3" style="background-color: blueviolet; border: none;" href="{{ url_for('invoice', madat=b.MADATPHONG) }}">Check out</a>
                   {% endif %}
                 </td>
               </tr>

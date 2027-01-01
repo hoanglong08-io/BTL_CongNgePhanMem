@@ -34,22 +34,23 @@
       {% include 'layout/footer.html' %} 
     {% endblock %}
     <!-- Nút mở Chatbot nổi ở góc phải -->
+     {%if current_user.role == UserRoles.CLIENT%}
     <button id="chat-toggle-btn" class="btn btn-primary rounded-circle shadow position-fixed"
-            style="bottom: 24px; right: 24px; width: 56px; height: 56px; z-index: 1050; font-size: 24px; background-color:#7c3aed;border: none "
+            style="bottom: 24px; right: 24px; width: 56px; height: 56px; z-index: 1050; font-size: 24px; background-color:#000000;border: none "
             title="Hỏi AI tư vấn">
       💬
     </button>
-
+    {%endif%}
     <!-- Cửa sổ Chatbot -->
     <div id="chat-box" class="card shadow-lg position-fixed d-none"
          style="bottom: 92px; right: 24px; width: 340px; height: 430px; z-index: 1050; border-radius: 14px; overflow: hidden;">
       <div class="card-header text-white d-flex justify-content-between align-items-center py-2"
-            style="background-color: #7c3aed;">
+            style="background-color: black;">
         <span class="fw-bold">Trợ lý Karaoke AI</span>
         <button id="chat-close-btn" type="button" class="btn-close btn-close-white btn-sm"></button>
       </div>
 
-      <div id="chat-messages" class="card-body overflow-auto p-3" style="background: #f8f9fa; font-size: 14px;">
+      <div id="chat-messages" class="card-body overflow-auto p-3" style="background: whitesmoke; font-size: 14px;">
         <div class="mb-2">
           <span class="d-inline-block p-2 rounded bg-white border">
             Chào bạn! Mình là trợ lý ảo của quán. Bạn cần hỏi giá phòng, sức chứa hay menu đồ uống ạ?
@@ -74,7 +75,7 @@
       </div>
       <form id="chat-form" class="card-footer bg-white d-flex gap-2 p-2">
         <input id="chat-input" type="text" class="form-control form-control-sm" placeholder="Nhập câu hỏi..." autocomplete="off" required>
-        <button type="submit" class="btn btn-primary btn-sm px-3" style="background-color: #7c3aed">Gửi</button>
+        <button type="submit" class="btn btn-sm px-3 text-white" style="background-color: black">Gửi</button>
       </form>
     </div>
 

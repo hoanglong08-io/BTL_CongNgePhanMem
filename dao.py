@@ -161,6 +161,7 @@ def auto_start_booking_status():
     #tự động cập nhật khi tới giờ
     try:
         now = utils.current_datetime
+        print(now)
         # Chạy SQL cập nhật đơn Booked -> InUse
         db.session.execute(auto_update_booking_status_text, {"now": now})
         # Chạy SQL cập nhật phòng Available -> Occupied

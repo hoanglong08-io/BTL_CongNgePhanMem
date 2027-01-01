@@ -3,6 +3,7 @@
 {% block title %}Find a room{% endblock %}
 
 {% block content %}
+<script src="{{url_for('static', filename='js/booking_room.js')}}"></script>
 <div class="container py-4">
   <h1 class="h3 fw-bold mb-1">Find a room</h1>
   <p class="text-secondary mb-4">
@@ -53,7 +54,7 @@
         </select>
       </div>
       <div class="col-md-2">
-        <button type="submit" class="btn btn-primary fw-semibold w-100" style="background-color: #6f2dbd; border-color: #6f2dbd;">Search</button>
+        <button type="button" class="btn btn-primary fw-semibold w-100" onclick="searchRoom()" style="background-color:blueviolet; border-color: blueviolet;">Search</button>
       </div>
     </div>
   </form>
@@ -61,16 +62,16 @@
   <div id="roomList" class="row g-4">
     {% for room in rooms %}
       <div class="col-md-6 col-lg-4">
-        <div class="card h-100 shadow-sm border-0 border-top border-4" style="border-top-color: #6f2dbd !important;">
+        <div class="card h-100 shadow-sm border-0 border-top border-4" style="border-top-color: blueviolet !important;">
           <div class="card-body d-flex flex-column p-4">
             <h5 class="card-title fw-bold text-dark">{{ room.TENPHONG }}</h5>
             <p class="text-muted mb-2">{{ room.LOAIPHONG }} room, up to {{ room.SUCCHUA }} guests</p>
             
-            <p class="fs-4 fw-bold mb-3" style="color: #6f2dbd;">
+            <p class="fs-4 fw-bold mb-3" style="color: blueviolet;">
               {{ room.GIATHEOGIO }} <small class="text-muted fs-6 fw-normal">per hour</small>
             </p>
             
-            <a href="{{ url_for('booking', id=room.MAPHONG) }}" class="btn btn-primary fw-semibold mt-auto py-2" style="background-color: #6f2dbd; border-color: #6f2dbd;">
+            <a href="{{ url_for('booking', id=room.MAPHONG) }}" class="btn btn-primary fw-semibold mt-auto py-2" style="background-color: blueviolet; border-color: blueviolet;">
               Book this room
             </a>
           </div>
