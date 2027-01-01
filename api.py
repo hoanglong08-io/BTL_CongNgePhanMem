@@ -132,7 +132,7 @@ def api_order_add(madat,madv):
         return jsonify({"status":200,"message":msg,"tong_dich_vu":tong})
     return jsonify({"status":400,"message":msg}),400
 
-@app.route("/api/orders/<int:madat>/items/<madv>/remove",methods=["POST"])
+@app.route("/api/orders/<int:madat>/items/<madv>/remove",methods=["delete"])
 def api_remove_item(madat,madv):
     don, loi_quyen=check_quyen(madat)
     if loi_quyen:

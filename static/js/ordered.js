@@ -22,7 +22,7 @@ function addOrder(btn, madat, madv) {
 function removeOrder(madat, madv) {
    
         fetch(`/api/orders/${madat}/items/${encodeURIComponent(madv)}/remove`, {
-            method: "post"
+            method: "delete"
         }).then(res => res.json()).then(data => {
             console.log(data);
             if (data.status === 200)
