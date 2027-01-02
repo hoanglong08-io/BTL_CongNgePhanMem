@@ -254,10 +254,10 @@ def order_page(madat):
 @login_required
 def invoice(madat):
     don, message = lay_don(madat)
-    quay_lai="my_bookings" 
+    quay_lai="/my_bookings" 
     print("quyen",current_user.role)
     if current_user.role in [UserRoles.STAFF,UserRoles.OWNER]:
-        quay_lai="reception"
+        quay_lai="/reception"
     print(quay_lai)
     print(don)
     if not don:
